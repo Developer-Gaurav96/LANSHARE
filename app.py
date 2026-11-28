@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, redirect, url_for, send_from_directory, jsonify, send_file
+from flask import Flask, render_template, request, send_from_directory, jsonify, send_file
 import os
 from werkzeug.utils import secure_filename
 import qrcode
 import io
 import socket
+from pathlib import Path
 
 app = Flask(__name__)
 def get_lan_url():
@@ -19,11 +20,13 @@ def get_lan_url():
 
     return f"http://{ip}:5000/"
 
-UPLOAD_FOLDER = "shared"
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+BASE_DIR = Path(__file__).resolve().parent
+UPLOAD_FOLDER = BASE_DIR / "shared"
 
-def format_size(size):
+app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
+UPLOAD_FOLDER.mkdir(exist_ok=True)
+
+def format_size(size):  
     file_sizes = ["KB", "MB", "GB", "TB"]
     i = -1
 
