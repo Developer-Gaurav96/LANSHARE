@@ -5,8 +5,21 @@ import qrcode
 import io
 import socket
 from pathlib import Path
+import sys
 
-app = Flask(__name__)
+if getattr(sys, "frozen", False):
+    APP_DIR = Path(sys.executable).resolve().parent
+    RESOURCE_DIR = Path(sys._MEIPASS)
+else:
+    APP_DIR = Path(__file__).resolve().parent
+    RESOURCE_DIR = APP_DIR
+
+app = Flask(
+    __name__,
+    template_folder=str(RESOURCE_DIR / "templates"),
+    static_folder=str(RESOURCE_DIR / "static")
+)
+
 def get_lan_url():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
@@ -20,8 +33,7 @@ def get_lan_url():
 
     return f"http://{ip}:5000/"
 
-BASE_DIR = Path(__file__).resolve().parent
-UPLOAD_FOLDER = BASE_DIR / "shared"
+UPLOAD_FOLDER = APP_DIR / "shared"
 
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
 UPLOAD_FOLDER.mkdir(exist_ok=True)
@@ -138,4 +150,9 @@ def generate_qr():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=not getattr(sys, "frozen", False),
+        use_reloader=not getattr(sys, "frozen", False)
+    )
